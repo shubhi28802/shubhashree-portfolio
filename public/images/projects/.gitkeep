@@ -1,0 +1,5 @@
+Project cover images live here.
+
+Name files by project slug, e.g. `mobius.png`, and register them in the
+`cover` field of `content/projects.ts` with real alt text and pixel dimensions.
+Until then `ProjectCover` renders a marked placeholder rather than a mock-up.

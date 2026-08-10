@@ -1,0 +1,464 @@
+@import "tailwindcss";
+
+/* ==========================================================================
+   Theme variant
+
+   `dark:` follows the explicit [data-theme] attribute rather than the OS
+   `prefers-color-scheme`, so a stored user choice always wins. Semantic tokens
+   below already resolve per theme, so `dark:` should stay the exception.
+   ========================================================================== */
+
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+/* ==========================================================================
+   Semantic color tokens
+
+   Dark is the default and is also applied to a bare :root, so the palette is
+   correct even if the attribute is missing (JS disabled, dev remount).
+   Contrast ratios in the comments are measured against --background.
+   ========================================================================== */
+
+:root,
+[data-theme="dark"] {
+  --background: #0d0d0d;
+  --surface: #141414;
+  --surface-elevated: #1a1a1a;
+
+  --foreground: #f5f5f2; /* 17.8:1 */
+  --foreground-secondary: #a1a1a1; /* 7.5:1 */
+  --foreground-muted: #85837d; /* 5.1:1 */
+
+  --border: #292929; /* hairline, decorative */
+  --border-strong: #6b6964; /* 3.6:1 — control boundaries, hover */
+
+  --accent: #e2643c; /* 5.7:1 */
+  --accent-hover: #ea7350; /* 6.5:1 — hover raises contrast, never lowers it */
+  --accent-foreground: #0d0d0d; /* 5.7:1 on accent */
+  --accent-subtle: rgb(226 100 60 / 0.3);
+
+  --focus-ring: var(--accent);
+
+  --elevation-raised: 0 1px 2px 0 rgb(0 0 0 / 0.4);
+  --elevation-overlay: 0 24px 48px -16px rgb(0 0 0 / 0.64);
+
+  color-scheme: dark;
+}
+
+[data-theme="light"] {
+  --background: #f5f4f0;
+  --surface: #ffffff;
+  --surface-elevated: #ecebe7; /* interaction step; on light the stack tints */
+
+  --foreground: #171717; /* 16.3:1 */
+  --foreground-secondary: #57544e; /* 6.9:1 */
+  --foreground-muted: #6a675f; /* 5.1:1 */
+
+  --border: #dcdad4;
+  --border-strong: #837f76; /* 3.6:1 */
+
+  --accent: #b24720; /* 5.0:1 */
+  --accent-hover: #9c3d1a; /* 6.1:1 — hover raises contrast, never lowers it */
+  --accent-foreground: #ffffff; /* 5.5:1 on accent */
+  --accent-subtle: rgb(178 71 32 / 0.16);
+
+  --focus-ring: var(--accent);
+
+  --elevation-raised: 0 1px 2px 0 rgb(23 23 23 / 0.05);
+  --elevation-overlay: 0 24px 48px -16px rgb(23 23 23 / 0.14);
+
+  color-scheme: light;
+}
+
+/* ==========================================================================
+   Theme-dependent design tokens
+   `inline` keeps utilities pointing at the live var, so they follow the theme.
+   ========================================================================== */
+
+@theme inline {
+  --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-surface-elevated: var(--surface-elevated);
+
+  --color-foreground: var(--foreground);
+  --color-foreground-secondary: var(--foreground-secondary);
+  --color-foreground-muted: var(--foreground-muted);
+
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent-subtle: var(--accent-subtle);
+
+  --shadow-raised: var(--elevation-raised);
+  --shadow-overlay: var(--elevation-overlay);
+
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+  --font-editorial: var(--font-instrument-serif);
+}
+
+/* ==========================================================================
+   Theme-independent design tokens
+   ========================================================================== */
+
+@theme {
+  /* --- Type scale. Denser — closer to reference_image_1 information density. */
+
+  --text-display: clamp(2rem, 1.35rem + 2.8vw, 3.5rem);
+  --text-display--line-height: 1.05;
+  --text-display--letter-spacing: -0.035em;
+  --text-display--font-weight: 500;
+
+  --text-h1: clamp(1.75rem, 1.35rem + 1.6vw, 2.75rem);
+  --text-h1--line-height: 1.1;
+  --text-h1--letter-spacing: -0.03em;
+  --text-h1--font-weight: 500;
+
+  --text-h2: clamp(1.375rem, 1.15rem + 0.9vw, 2rem);
+  --text-h2--line-height: 1.15;
+  --text-h2--letter-spacing: -0.025em;
+  --text-h2--font-weight: 500;
+
+  --text-h3: clamp(1.0625rem, 1rem + 0.3vw, 1.25rem);
+  --text-h3--line-height: 1.3;
+  --text-h3--letter-spacing: -0.015em;
+  --text-h3--font-weight: 500;
+
+  --text-body-lg: clamp(0.9375rem, 0.9rem + 0.2vw, 1.0625rem);
+  --text-body-lg--line-height: 1.55;
+  --text-body-lg--letter-spacing: -0.005em;
+
+  --text-body: 0.9375rem;
+  --text-body--line-height: 1.6;
+
+  --text-body-sm: 0.8125rem;
+  --text-body-sm--line-height: 1.5;
+
+  --text-mono-label: 0.6875rem;
+  --text-mono-label--line-height: 1.4;
+  --text-mono-label--letter-spacing: 0.06em;
+
+  --text-meta: 0.6875rem;
+  --text-meta--line-height: 1.45;
+  --text-meta--letter-spacing: 0.04em;
+
+  /* --- Spacing. Compact rhythm so more content fits above the fold. ------ */
+
+  --spacing-tight: 0.5rem; /* label to value */
+  --spacing-element: 1rem; /* between related elements, grid gutter */
+  /* Named `stack`, not `block`: a spacing token called `block` makes Tailwind
+     emit `.inline-block { inline-size: … }`, which silently overrides the
+     display utility of the same name everywhere it is used. Avoid tokens named
+     after a display keyword — `flex`, `grid` and `table` have the same hazard. */
+  --spacing-stack: clamp(1.5rem, 1.1rem + 1.6vw, 2.75rem); /* within a section */
+  --spacing-section: clamp(3.75rem, 2.5rem + 5vw, 6.5rem); /* between sections */
+  --spacing-gutter: clamp(1.25rem, 0.85rem + 1.6vw, 2.5rem); /* page edge padding */
+
+  --container-content: 70rem; /* 1120px composition width */
+  --container-measure: 68ch; /* long-form reading measure */
+
+  --spacing-rail: 12.5rem; /* 200px — desktop navigation rail */
+  --spacing-rail-compact: 11.25rem; /* 180px — tablet/laptop rail */
+
+  /* --- Radius. Restrained: controls small, surfaces medium. ------------- */
+
+  --radius-xs: 3px; /* inputs, small tiles */
+  --radius-sm: 6px; /* buttons, badges */
+  --radius-md: 10px; /* cards, panels */
+  --radius-lg: 16px; /* large media, split blocks */
+  --radius-full: 9999px; /* chips and status dots only */
+
+  /* --- Motion. Mirrors lib/motion.ts — keep the two in sync. ------------ */
+
+  --ease-standard: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-emphasized: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-entrance: cubic-bezier(0.16, 1, 0.3, 1);
+
+  --duration-fast: 150ms;
+  --duration-hover: 200ms;
+  --duration-standard: 300ms;
+  --duration-page: 400ms;
+  --duration-slow: 600ms;
+  --duration-reveal: 800ms;
+  --duration-editorial: 900ms;
+  --duration-theme: 240ms;
+
+  --distance-rise: 16px;
+  --distance-slide: 12px;
+  --distance-nudge: 4px;
+  --distance-magnet: 8px;
+  --distance-parallax: 24px;
+}
+
+/* ==========================================================================
+   Type roles that need a family switch, which font-size tokens cannot carry.
+   ========================================================================== */
+
+@utility type-mono-label {
+  font-family: var(--font-mono);
+  font-size: var(--text-mono-label);
+  line-height: var(--text-mono-label--line-height);
+  letter-spacing: var(--text-mono-label--letter-spacing);
+  text-transform: uppercase;
+}
+
+@utility type-meta {
+  font-family: var(--font-mono);
+  font-size: var(--text-meta);
+  line-height: var(--text-meta--line-height);
+  letter-spacing: var(--text-meta--letter-spacing);
+}
+
+@utility type-editorial {
+  font-family: var(--font-editorial);
+  font-style: italic;
+  font-weight: 400;
+}
+
+/* ==========================================================================
+   Base
+   ========================================================================== */
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    background-color: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-sans);
+    font-size: var(--text-body);
+    line-height: var(--text-body--line-height);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  ::selection {
+    background-color: var(--accent-subtle);
+    color: var(--foreground);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
+  }
+
+  /* Accent-filled surfaces cannot carry an accent ring and stay visible. */
+  .bg-accent :focus-visible,
+  .bg-accent:focus-visible {
+    --focus-ring: var(--foreground);
+  }
+}
+
+/* ==========================================================================
+   Scrollbar
+
+   Do NOT set `scrollbar-width` / `scrollbar-color` on Chromium — those
+   properties win over `::-webkit-scrollbar` and keep the native Windows
+   scroller (arrows and all). Firefox gets the standard properties only.
+   Unlayered so nothing in Tailwind preflight can soften the override.
+   ========================================================================== */
+
+html::-webkit-scrollbar,
+body::-webkit-scrollbar,
+*::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+  background: transparent;
+}
+
+html::-webkit-scrollbar-track,
+body::-webkit-scrollbar-track,
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+html::-webkit-scrollbar-thumb,
+body::-webkit-scrollbar-thumb,
+*::-webkit-scrollbar-thumb {
+  background-color: color-mix(in oklab, var(--border-strong) 75%, transparent);
+  border: 2px solid transparent;
+  border-radius: 9999px;
+  background-clip: padding-box;
+}
+
+html::-webkit-scrollbar-thumb:hover,
+body::-webkit-scrollbar-thumb:hover,
+*::-webkit-scrollbar-thumb:hover {
+  background-color: var(--foreground-muted);
+}
+
+html::-webkit-scrollbar-thumb:active,
+body::-webkit-scrollbar-thumb:active,
+*::-webkit-scrollbar-thumb:active {
+  background-color: var(--accent);
+}
+
+html::-webkit-scrollbar-button,
+body::-webkit-scrollbar-button,
+*::-webkit-scrollbar-button {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+html::-webkit-scrollbar-corner,
+body::-webkit-scrollbar-corner,
+*::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+@supports (-moz-appearance: none) {
+  html {
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in oklab, var(--border-strong) 75%, transparent)
+      transparent;
+  }
+}
+
+/* ==========================================================================
+   Theme swap
+
+   Colors transition only while the swap is in flight, so ordinary hover states
+   are never slowed by a global color transition. Scoped to semantic paint
+   properties — not layout or transform.
+   ========================================================================== */
+
+html[data-theme-changing],
+html[data-theme-changing] body {
+  transition:
+    background-color var(--duration-theme) var(--ease-standard),
+    color var(--duration-theme) var(--ease-standard),
+    border-color var(--duration-theme) var(--ease-standard);
+}
+
+html[data-theme-changing] *:not(svg *),
+html[data-theme-changing] *::before,
+html[data-theme-changing] *::after {
+  transition:
+    background-color var(--duration-theme) var(--ease-standard),
+    border-color var(--duration-theme) var(--ease-standard),
+    color var(--duration-theme) var(--ease-standard),
+    fill var(--duration-theme) var(--ease-standard),
+    stroke var(--duration-theme) var(--ease-standard);
+}
+
+/* ==========================================================================
+   Reduced motion
+   ========================================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  /* The theme-swap rule above is more specific, so it needs an explicit
+     override here rather than relying on the universal selector. */
+  html[data-theme-changing],
+  html[data-theme-changing] body,
+  html[data-theme-changing] *:not(svg *),
+  html[data-theme-changing] *::before,
+  html[data-theme-changing] *::after {
+    transition-duration: 0.01ms !important;
+  }
+
+  /* Framer's useReducedMotion freezes the SSR snapshot (false) and never
+     updates after hydration, while MotionConfig still skips the tween —
+     leaving whileInView elements stuck at their initial opacity/transform.
+     Force resting visibility on anything we mark as a reveal. */
+  [data-reveal] {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
+
+/* Kept in its own block: browsers without view-transition support drop the
+   entire rule, which would take the reduced-motion rules above with it. */
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation-duration: 0s !important;
+    animation-delay: 0s !important;
+  }
+}
+
+/* ==========================================================================
+   View transitions — route and shared-element
+
+   Short, opacity-led. Chrome stays anchored. Pointer events pass through so
+   navigation never feels blocked mid-transition.
+   ========================================================================== */
+
+::view-transition {
+  pointer-events: none;
+}
+
+::view-transition-old(.page-exit) {
+  animation:
+    var(--duration-fast) var(--ease-standard) both page-fade-out,
+    var(--duration-page) var(--ease-emphasized) both page-rise-out;
+}
+
+::view-transition-new(.page-enter) {
+  animation:
+    var(--duration-standard) var(--ease-entrance) both page-fade-in,
+    var(--duration-page) var(--ease-entrance) both page-rise-in;
+}
+
+@keyframes page-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes page-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes page-rise-out {
+  to {
+    transform: translateY(-6px);
+  }
+}
+
+@keyframes page-rise-in {
+  from {
+    transform: translateY(10px);
+  }
+}
+
+::view-transition-group(.cover-morph) {
+  animation-duration: var(--duration-page);
+  animation-timing-function: var(--ease-emphasized);
+}
+
+/* Shell chrome stays put while page content crossfades. */
+::view-transition-group(side-rail),
+::view-transition-group(reading-bar),
+::view-transition-group(mobile-chrome) {
+  animation: none;
+  z-index: 100;
+}
+
+::view-transition-old(side-rail),
+::view-transition-old(reading-bar),
+::view-transition-old(mobile-chrome) {
+  display: none;
+}
+
+::view-transition-new(side-rail),
+::view-transition-new(reading-bar),
+::view-transition-new(mobile-chrome) {
+  animation: none;
+}
